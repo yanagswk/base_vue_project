@@ -1,0 +1,8 @@
+FROM minio/minio:latest
+
+# バケット作成・CORS設定スクリプトをコピー
+COPY init-minio.sh /usr/bin/init-minio.sh
+RUN chmod +x /usr/bin/init-minio.sh
+
+# Entrypoint をオーバーライド
+ENTRYPOINT ["/usr/bin/init-minio.sh"]

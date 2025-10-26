@@ -1,6 +1,30 @@
 <script setup lang="ts">
 import { RouterLink, RouterView } from 'vue-router';
-import HelloWorld from './components/HelloWorld.vue';
+import HelloWorld from '@/components/HelloWorld.vue';
+import { onMounted, ref } from 'vue';
+import { fetchUsers, UserResponse } from '@/api/backend-api';
+import { fetchFileData, FileResponse } from '@/api/file-api';
+
+const users = ref<UserResponse[]>([]);
+const file = ref<FileResponse>();
+
+onMounted(async () => {
+  // api呼び出し
+  try {
+    users.value = await fetchUsers('test');
+    console.log(users.value);
+    console.log('やあ！');
+  } catch (error) {
+    console.log(error);
+  }
+
+  // s3呼び出し
+  try {
+    file.value = await fetchFileData();
+  } catch (error) {
+    console.log(error);
+  }
+});
 </script>
 
 <template>
@@ -9,6 +33,14 @@ import HelloWorld from './components/HelloWorld.vue';
 
     <div class="wrapper">
       <HelloWorld msg="You did it!!" />
+
+      <div v-for="(user, index) in users" :key="index">
+        <div>{{ user.id }}: {{ user.name }}</div>
+      </div>
+
+      <hr />
+
+      <div>{{ file?.message }}</div>
 
       <nav>
         <RouterLink to="/">Home</RouterLink>
