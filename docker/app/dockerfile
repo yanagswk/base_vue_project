@@ -1,0 +1,39 @@
+FROM public.ecr.aws/docker/library/ubuntu:24.04
+ENV LANG=C.UTF-8
+ENV LC_ALL=C.UTF-8
+ENV TZ=Asia/Tokyo
+
+RUN mkdir -p /var/www/
+
+# 作業ディレクトリ
+WORKDIR /var/www/
+
+# Install system dependencies
+RUN apt update \
+   && apt -y install --no-install-recommends tzdata \
+   && apt -y install --no-install-recommends \
+   git \
+   libicu-dev \
+   libonig-dev \
+   libpng-dev \
+   libpq-dev \
+   libxml2-dev \
+   libzip-dev \
+   unzip \
+   zip \
+   curl \
+   ca-certificates \  
+   && apt clean \
+   && rm -rf /var/lib/apt/lists/*
+
+# Install nvm
+RUN curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
+
+# Set up Nodejs-v22.3.0
+RUN export NVM_DIR="/root/.nvm" && \
+   [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh" && \
+   nvm install v22.3.0 && nvm use v22.3.0 && \
+   nvm alias default v22.3.0
+
+# Create an environment variable for node
+ENV PATH="/root/.nvm/versions/node/v22.3.0/bin:$PATH"

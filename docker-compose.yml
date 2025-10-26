@@ -1,0 +1,17 @@
+services:
+  app:
+    container_name: app
+    build:
+      dockerfile: ./docker/app/dockerfile
+    volumes:
+      - ./:/var/www
+      - /var/www/node_modules
+    ports:
+      - '3000:3000'
+    command: >
+      /bin/sh -c "
+        cd /var/www && npm install && npm run dev &
+        wait"
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+    tty: true
